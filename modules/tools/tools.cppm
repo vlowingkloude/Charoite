@@ -182,7 +182,7 @@ export namespace charoite::tools {
         std::function<Prepared(const json_type &, ToolContext &)> prepare;
     };
 
-    std::vector<Tool> make_tools();
+    std::vector<Tool> make_tools(bool include_image_generation = false);
 
     class ToolExecutor {
     public:
@@ -230,9 +230,14 @@ namespace charoite::tools {
     bool safe_bash_simple(const std::string &command) {
         static const std::vector<std::string> prefixes = {
             "git status", "git diff", "git log", "git show", "git branch", "git rev-parse",
-            "git blame", "git grep", "git stash list", "git ls-files",
-            "ls", "pwd", "cat", "head", "tail", "wc", "rg", "grep", "file", "which",
+            "git blame", "git grep", "git stash list", "git ls-files", "git reflog",
+            "git tag -l", "git tag --list", "git shortlog", "git describe", "git merge-base", "git cat-file",
+            "git show-ref", "git check-ignore", "git count-objects", "git diff-tree",
+            "git rev-list", "git name-rev", "git for-each-ref", "git remote -v",
+            "ls", "pwd", "cd", "cat", "head", "tail", "wc", "rg", "grep", "file", "which",
             "stat", "du", "df", "tree", "date", "uname", "echo", "printf",
+            "sort", "uniq", "cut", "nl", "diff", "cmp", "basename", "dirname", "realpath",
+            "readlink", "jq", "strings", "xxd", "od",
             "cmake --build", "ctest", "npm test", "npm run test", "npm run build", "npm run lint",
             "pytest", "cargo test", "go test",
         };
@@ -808,7 +813,7 @@ export namespace charoite::tools {
         return cost_;
     }
 
-    std::vector<Tool> make_tools() {
+    std::vector<Tool> make_tools(const bool include_image_generation) {
         std::vector<Tool> tools;
 
         tools.push_back({
@@ -1310,6 +1315,8 @@ export namespace charoite::tools {
                 return prepared;
             },
         });
+
+        if (!include_image_generation) return tools;
 
         tools.push_back({
             .name = "generate_image",

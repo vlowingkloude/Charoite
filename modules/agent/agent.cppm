@@ -1095,7 +1095,8 @@ export namespace charoite::agent {
         };
 
         tool_context.delegate = run_delegate;
-        tool_context.generate_image = run_generate_image;
+        const bool image_generation_available = !models::image_models(context.catalog).empty();
+        if (image_generation_available) tool_context.generate_image = run_generate_image;
 
         auto approver = [&state, &send](const tools::ApprovalCard &card) -> tools::Approval {
             std::string id;
@@ -1126,7 +1127,7 @@ export namespace charoite::agent {
             send({{"type", "todos"}, {"items", items}});
         };
         tools::ToolExecutor executor(
-            tools::make_tools(), context.config, tool_context, approver,
+            tools::make_tools(image_generation_available), context.config, tool_context, approver,
             session->allow_rules(),
             [session](const std::string &rule) { session->add_allow_rule(rule); },
             [&state] {
